@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Certified Architect — Foundations Practice Exam</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #d97706;
+    --accent2: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+    --info: #3b82f6;
+    --tag-d1: #7c3aed;
+    --tag-d2: #0891b2;
+    --tag-d3: #15803d;
+    --tag-d4: #b45309;
+    --tag-d5: #be185d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.6; }
+
+  /* HEADER */
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  header h1 { font-size: 17px; font-weight: 700; color: var(--accent2); }
+  header .subtitle { font-size: 12px; color: var(--muted); }
+  #timer { font-size: 20px; font-weight: 700; color: var(--accent2); font-variant-numeric: tabular-nums; min-width: 80px; text-align: right; }
+  #timer.warn { color: var(--wrong); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  /* PROGRESS BAR */
+  #progress-bar-wrap { background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 24px; display: flex; align-items: center; gap: 12px; }
+  #progress-bar { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  #progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
+  #progress-text { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* LAYOUT */
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+
+  /* SCENARIO BANNER */
+  .scenario-banner { background: var(--surface2); border: 1px solid var(--border); border-left: 4px solid var(--info); border-radius: 8px; padding: 14px 18px; margin-bottom: 24px; }
+  .scenario-banner .scenario-label { font-size: 11px; font-weight: 700; color: var(--info); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+  .scenario-banner p { font-size: 14px; color: #cbd5e1; }
+
+  /* QUESTION CARD */
+  .question-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; margin-bottom: 24px; }
+  .q-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  .q-num { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .domain-tag { border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 700; letter-spacing:.05em; text-transform: uppercase; white-space: nowrap; }
+  .d1 { background: rgba(124,58,237,.2); color: #a78bfa; }
+  .d2 { background: rgba(8,145,178,.2); color: #67e8f9; }
+  .d3 { background: rgba(21,128,61,.2); color: #86efac; }
+  .d4 { background: rgba(180,83,9,.2); color: #fcd34d; }
+  .d5 { background: rgba(190,24,93,.2); color: #f9a8d4; }
+  .q-text { font-size: 15px; font-weight: 500; color: var(--text); flex: 1; }
+  .q-text code { background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 13px; color: #93c5fd; }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option { display: flex; align-items: flex-start; gap: 12px; background: var(--surface2); border: 1.5px solid var(--border); border-radius: 8px; padding: 12px 16px; cursor: pointer; transition: border-color .15s, background .15s; user-select: none; }
+  .option:hover { border-color: var(--accent); background: rgba(217,119,6,.06); }
+  .option.selected { border-color: var(--info); background: rgba(59,130,246,.08); }
+  .option.correct { border-color: var(--correct); background: rgba(34,197,94,.1); }
+  .option.wrong { border-color: var(--wrong); background: rgba(239,68,68,.1); }
+  .option.reveal-correct { border-color: var(--correct); background: rgba(34,197,94,.07); }
+  .option input[type=radio] { display: none; }
+  .opt-letter { width: 26px; height: 26px; border-radius: 50%; background: var(--border); border: 1.5px solid var(--muted); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted); flex-shrink: 0; margin-top: 1px; }
+  .option.selected .opt-letter { background: var(--info); border-color: var(--info); color: #fff; }
+  .option.correct .opt-letter { background: var(--correct); border-color: var(--correct); color: #fff; }
+  .option.wrong .opt-letter { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+  .option.reveal-correct .opt-letter { background: var(--correct); border-color: var(--correct); color: #fff; }
+  .opt-text { font-size: 14px; color: #cbd5e1; }
+
+  /* EXPLANATION */
+  .explanation { margin-top: 14px; background: var(--surface2); border-left: 3px solid var(--info); border-radius: 0 6px 6px 0; padding: 12px 14px; font-size: 13px; color: #94a3b8; display: none; }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--text); }
+  .explanation code { background: #0f1117; border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; font-size: 12px; color: #93c5fd; font-family: monospace; }
+
+  /* NAV BUTTONS */
+  .nav-row { display: flex; gap: 12px; justify-content: space-between; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  button { border: none; border-radius: 7px; padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity .15s, transform .1s; }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent2); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--accent); }
+  .btn-danger { background: #7f1d1d; color: #fca5a5; }
+  .btn-check { background: rgba(59,130,246,.15); color: #93c5fd; border: 1px solid rgba(59,130,246,.3); }
+
+  /* QUESTION NAV GRID */
+  #q-grid-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 24px; }
+  #q-grid-wrap h3 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing:.08em; margin-bottom: 12px; }
+  #q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; }
+  .q-dot { width: 36px; height: 36px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer; border: 1.5px solid var(--border); color: var(--muted); background: var(--surface2); transition: all .15s; }
+  .q-dot:hover { border-color: var(--accent); color: var(--text); }
+  .q-dot.answered { background: rgba(59,130,246,.15); border-color: var(--info); color: var(--info); }
+  .q-dot.active { background: var(--accent); border-color: var(--accent2); color: #fff; }
+  .q-dot.graded-c { background: rgba(34,197,94,.15); border-color: var(--correct); color: var(--correct); }
+  .q-dot.graded-w { background: rgba(239,68,68,.15); border-color: var(--wrong); color: var(--wrong); }
+
+  /* RESULTS */
+  #results { display: none; }
+  .result-header { text-align: center; padding: 32px 0 24px; }
+  .result-score { font-size: 64px; font-weight: 800; }
+  .result-score.pass { color: var(--correct); }
+  .result-score.fail { color: var(--wrong); }
+  .result-label { font-size: 18px; font-weight: 600; margin-top: 4px; }
+  .result-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .domain-breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 24px 0; }
+  .domain-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .domain-card .dc-name { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .dc-bar-wrap { background: var(--border); border-radius: 4px; height: 8px; overflow: hidden; margin-bottom: 6px; }
+  .dc-bar { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .dc-bar.good { background: var(--correct); }
+  .dc-bar.mid { background: var(--accent2); }
+  .dc-bar.bad { background: var(--wrong); }
+  .dc-pct { font-size: 13px; font-weight: 700; }
+  .dc-count { font-size: 11px; color: var(--muted); }
+
+  /* REVIEW */
+  #review-section { display: none; margin-top: 32px; }
+
+  /* SCREENS */
+  #exam-screen { display: none; }
+  #start-screen { text-align: center; padding: 40px 16px; }
+  #start-screen h2 { font-size: 28px; font-weight: 800; color: var(--accent2); margin-bottom: 8px; }
+  #start-screen .meta { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+  .start-domains { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; max-width: 720px; margin: 0 auto 32px; text-align: left; }
+  .start-domain { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .start-domain .sd-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .start-domain .sd-pct { font-size: 22px; font-weight: 800; }
+  .start-domain .sd-q { font-size: 12px; color: var(--muted); }
+  .tip-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; max-width: 560px; margin: 0 auto 28px; text-align: left; font-size: 13px; color: var(--muted); }
+  .tip-box strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="subtitle">Anthropic Certification Prep</div>
+    <h1>Claude Certified Architect — Foundations</h1>
+  </div>
+  <div id="timer">2:00:00</div>
+</header>
+<div id="progress-bar-wrap" style="display:none">
+  <div id="progress-bar"><div id="progress-fill" style="width:0%"></div></div>
+  <div id="progress-text">0 / 60 answered</div>
+</div>
+
+<main>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <h2>Practice Exam</h2>
+  <p class="meta">60 questions · 120 minutes · Passing score: 720/1000 (~72%) · Questions &amp; answer order randomized every run</p>
+  <div class="start-domains">
+    <div class="start-domain"><div class="sd-name" style="color:#a78bfa">D1 · Agentic Architecture</div><div class="sd-pct" style="color:#a78bfa">27%</div><div class="sd-q">16 questions</div></div>
+    <div class="start-domain"><div class="sd-name" style="color:#86efac">D3 · Claude Code &amp; Workflows</div><div class="sd-pct" style="color:#86efac">20%</div><div class="sd-q">12 questions</div></div>
+    <div class="start-domain"><div class="sd-name" style="color:#fcd34d">D4 · Prompt Engineering</div><div class="sd-pct" style="color:#fcd34d">20%</div><div class="sd-q">12 questions</div></div>
+    <div class="start-domain"><div class="sd-name" style="color:#67e8f9">D2 · Tool Design &amp; MCP</div><div class="sd-pct" style="color:#67e8f9">18%</div><div class="sd-q">11 questions</div></div>
+    <div class="start-domain"><div class="sd-name" style="color:#f9a8d4">D5 · Context &amp; Reliability</div><div class="sd-pct" style="color:#f9a8d4">15%</div><div class="sd-q">9 questions</div></div>
+  </div>
+  <div class="tip-box">
+    <strong>Exam tips:</strong> The real exam is scenario-based — 4 of 6 scenarios are randomly selected. Questions test architectural judgment, not memorization. Watch for anti-pattern traps: prompt-only enforcement, confidence-score routing, silent failures, and oversized tool sets.
+  </div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px">
+    <button class="btn-primary" onclick="startExam('timed', null)">Full Timed Exam (120 min)</button>
+    <button class="btn-secondary" onclick="startExam('practice', null)">Full Practice (no timer)</button>
+  </div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em">— or drill a single domain —</div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button class="btn-secondary" style="border-color:#7c3aed;color:#a78bfa" onclick="startExam('drill', 1)">D1 · Agentic (16q)</button>
+    <button class="btn-secondary" style="border-color:#0891b2;color:#67e8f9" onclick="startExam('drill', 2)">D2 · Tools &amp; MCP (11q)</button>
+    <button class="btn-secondary" style="border-color:#15803d;color:#86efac" onclick="startExam('drill', 3)">D3 · Claude Code (12q)</button>
+    <button class="btn-secondary" style="border-color:#b45309;color:#fcd34d" onclick="startExam('drill', 4)">D4 · Prompting (12q)</button>
+    <button class="btn-secondary" style="border-color:#be185d;color:#f9a8d4" onclick="startExam('drill', 5)">D5 · Context (9q)</button>
+  </div>
+</div>
+
+<!-- EXAM SCREEN -->
+<div id="exam-screen">
+  <div id="q-grid-wrap">
+    <h3>Question Navigator</h3>
+    <div id="q-grid"></div>
+  </div>
+  <div id="scenario-container"></div>
+  <div id="question-container"></div>
+  <div class="nav-row" id="nav-row">
+    <div style="display:flex;gap:8px">
+      <button class="btn-secondary" id="btn-prev" onclick="navigate(-1)">&#8592; Prev</button>
+      <button class="btn-secondary" id="btn-next" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-check" onclick="checkAnswer()">Check Answer</button>
+      <button class="btn-primary" id="btn-submit" onclick="confirmSubmit()">Submit Exam</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <div class="result-header">
+    <div id="result-score" class="result-score">0%</div>
+    <div id="result-label" class="result-label"></div>
+    <div id="result-sub" class="result-sub"></div>
+  </div>
+  <div id="domain-breakdown" class="domain-breakdown"></div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 32px">
+    <button class="btn-primary" onclick="showReview()">Review All Answers</button>
+    <button class="btn-secondary" onclick="restartExam()">Retake Exam</button>
+  </div>
+  <div id="review-section"></div>
+</div>
+
+</main>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const SCENARIOS = {
+  s1: {
+    id: "s1",
+    title: "Scenario 1: Customer Support Resolution Agent",
+    text: "Your team is building an agentic customer support system. The agent handles refund requests, policy lookups, and account modifications. It must escalate appropriately and maintain accurate records across multi-turn conversations."
+  },
+  s2: {
+    id: "s2",
+    title: "Scenario 2: Multi-Agent Research System",
+    text: "You are architecting a hub-and-spoke research pipeline. A coordinator agent dispatches specialized subagents to gather, analyze, and synthesize information from multiple sources. The system must handle failures gracefully and maintain source attribution."
+  },
+  s3: {
+    id: "s3",
+    title: "Scenario 3: Claude Code for Team Development",
+    text: "You are configuring Claude Code for a 20-person engineering team. The project has a main codebase, a legacy module with different conventions, and CI/CD pipelines that must produce structured output."
+  },
+  s4: {
+    id: "s4",
+    title: "Scenario 4: Structured Data Extraction Pipeline",
+    text: "You are building a system that extracts structured financial data from unstructured documents. The output must conform to a strict JSON schema. The pipeline processes thousands of documents daily, some in off-peak batch windows."
+  },
+  s5: {
+    id: "s5",
+    title: "Scenario 5: Developer Productivity with Claude",
+    text: "You are designing a Claude-powered developer productivity platform. It exposes tools for code search, documentation lookup, deployment management, and database queries. Multiple personas (junior devs, senior devs, DBAs) use the system."
+  },
+  s6: {
+    id: "s6",
+    title: "Scenario 6: Agentic Code Generation & Review",
+    text: "Your team uses Claude Code for large-scale refactoring and code review. You need to ensure generated code meets quality standards and that the review process is independent from the generation process."
+  }
+};
+
+const QUESTIONS = [
+  // ── DOMAIN 1: Agentic Architecture (16 questions) ──────────────────────────
+  {
+    id: 1, domain: 1, scenario: "s1",
+    text: "The customer support agent completes a tool call to look up a policy. The API response has <code>stop_reason: \"tool_use\"</code>. What should the agentic loop do?",
+    options: ["A) Terminate — the tool has responded and the task is complete","B) Continue the loop and send the tool result back to the model","C) Escalate to a human because the model stopped","D) Restart the session to avoid context corruption"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> <code>stop_reason: \"tool_use\"</code> means the model wants to invoke a tool and is waiting for results. The loop continues by executing the tool and returning results in the next API call. Only <code>stop_reason: \"end_turn\"</code> signals natural completion."
+  },
+  {
+    id: 2, domain: 1, scenario: "s2",
+    text: "In the hub-and-spoke research pipeline, Subagent A discovers a finding that Subagent B also needs. How is this information shared?",
+    options: ["A) Subagents share a common memory namespace automatically","B) Subagent A sends the finding directly to Subagent B","C) The coordinator receives A's finding and explicitly passes it to B's prompt","D) The MCP server brokers communication between subagents"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Subagents do not inherit context from each other and have no direct communication channel. All coordination flows through the hub (coordinator), which must explicitly pass any information a subagent needs in its prompt."
+  },
+  {
+    id: 3, domain: 1, scenario: "s2",
+    text: "A subagent in the research pipeline returns empty results without explanation. What is the impact on the coordinator?",
+    options: ["A) The coordinator can infer failure from the empty result and retry","B) The coordinator cannot distinguish failure from a legitimate empty result and cannot recover properly","C) The MCP server logs the failure automatically","D) The PostToolUse hook catches and reports the failure"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Silent empty results are an anti-pattern. The coordinator cannot distinguish a genuine no-results case from a failure, preventing proper recovery. Subagents must return structured error context including failure type, attempted action, and partial results."
+  },
+  {
+    id: 4, domain: 1, scenario: "s1",
+    text: "The support agent must ensure that refund amounts exceeding $500 always go through a compliance check before processing. Which approach is MOST reliable?",
+    options: ["A) Add a few-shot example showing compliant behavior for large refunds","B) Instruct the agent in the system prompt to always check compliance first","C) Implement a programmatic PreToolUse hook that blocks the refund tool when amount > $500 without a prior compliance check","D) Use a confidence threshold — only proceed if the model is confident the check is satisfied"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> For compliance-critical workflows, relying on an LLM to 'usually' follow instructions is not valid architecture. Programmatic enforcement via hooks is deterministic. Few-shot examples and prompt instructions are probabilistic and can fail on edge cases."
+  },
+  {
+    id: 5, domain: 1, scenario: "s2",
+    text: "The research system processes a known set of 200 documents through a fixed 4-step analysis pipeline. Which decomposition strategy is most appropriate?",
+    options: ["A) Dynamic decomposition — adapts to each document's unique characteristics","B) Prompt chaining — predictable steps work well as a fixed sequence","C) Single-agent — multi-agent overhead is not justified for fixed pipelines","D) Hub-and-spoke — the coordinator decides steps at runtime for each document"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Prompt chaining is ideal for predictable, known step sequences. Dynamic decomposition is better for open-ended investigation where the path isn't known in advance. The 4-step pipeline is deterministic, making prompt chaining the right fit."
+  },
+  {
+    id: 6, domain: 1, scenario: "s6",
+    text: "A developer wants to explore a large refactoring without affecting the current working session. Which Claude Code capability should they use?",
+    options: ["A) Plan mode — previews changes without applying them","B) <code>fork_session</code> — creates a branch of the current session","C) <code>--resume</code> with a new session name","D) A separate CLAUDE.md with different rules"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> <code>fork_session</code> creates an isolated branch of the current session for exploratory work without polluting the main session. Plan mode previews changes but still operates in the same session context."
+  },
+  {
+    id: 7, domain: 1, scenario: "s1",
+    text: "An agent loops indefinitely because the model keeps deciding there is more to do. What is the CORRECT primary stopping mechanism?",
+    options: ["A) Set a max iteration cap of 10 and terminate when reached","B) Detect phrases like 'task complete' in the assistant's text response","C) Monitor <code>stop_reason</code> and terminate when it returns <code>\"end_turn\"</code>","D) Set a per-iteration timeout of 30 seconds"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> <code>stop_reason: \"end_turn\"</code> is the authoritative signal that the model has naturally finished. Iteration caps are blunt instruments that may cut off legitimately long tasks. Natural language parsing is fragile and unreliable as a primary mechanism."
+  },
+  {
+    id: 8, domain: 1, scenario: "s2",
+    text: "Multiple subagents return data in different formats (JSON, XML, plaintext). Which hook type should normalize these formats before they reach the coordinator?",
+    options: ["A) PreToolUse — intercepts tool calls before execution","B) PostToolUse — intercepts tool results after execution","C) PreMessage — fires before the user message is sent","D) PostMessage — fires after the assistant response"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> PostToolUse hooks run after a tool executes and before results are passed back to the model. This is the correct insertion point to normalize formats, validate outputs, or enrich results before the coordinator processes them."
+  },
+  {
+    id: 9, domain: 1, scenario: "s2",
+    text: "Two subagents return contradictory findings about the same topic. What should happen?",
+    options: ["A) The subagent with higher confidence wins; discard the other","B) Both findings with their sources and confidence context should be passed to the coordinator to resolve","C) The system silently uses the most recent finding","D) A third arbitration subagent is automatically spawned"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Conflict resolution is a coordinator-level decision. Subagents should surface both findings with full provenance (source, timestamp, confidence context) and let the coordinator apply appropriate reasoning to resolve the conflict."
+  },
+  {
+    id: 10, domain: 1, scenario: "s1",
+    text: "A long-running support session was interrupted. The agent needs to resume from where it left off. Which flag accomplishes this?",
+    options: ["A) <code>--continue</code>","B) <code>--restore &lt;session-name&gt;</code>","C) <code>--resume &lt;session-name&gt;</code>","D) <code>--reload &lt;session-name&gt;</code>"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> <code>--resume &lt;session-name&gt;</code> is the correct flag to continue a previously interrupted Claude Code session, restoring session state and context."
+  },
+  {
+    id: 11, domain: 1, scenario: "s1",
+    text: "The support agent cannot resolve a complaint because the situation falls outside all defined policies. What is the correct escalation trigger?",
+    options: ["A) The agent's internal confidence score drops below 0.6","B) Sentiment analysis detects customer frustration","C) The agent identifies a policy gap that prevents resolution","D) The conversation exceeds 10 turns"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Explicit escalation triggers should be defined: customer requests human, policy ambiguity/gap, or agent inability to resolve. Confidence scores are poorly calibrated on hard cases. Sentiment-based escalation is an anti-pattern that leads to over- or under-escalation."
+  },
+  {
+    id: 12, domain: 1, scenario: "s5",
+    text: "An agent in the developer productivity platform must run a database query. The DBA role needs read/write access; junior developers should only have read access. What is the best architecture?",
+    options: ["A) One agent with all tools; use the system prompt to restrict access by role","B) Separate specialized agents with role-appropriate tool sets","C) One agent that checks a permissions config file before each tool call","D) Route all requests through a single gateway tool that handles permissions"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Tool distribution by role/agent is a key architectural principle. Giving agents only the tools they need reduces the tool-selection surface area and enforces least-privilege. A single agent with all tools is both an anti-pattern and a security concern."
+  },
+  {
+    id: 13, domain: 1, scenario: "s2",
+    text: "The research coordinator needs to pass 50KB of context to each subagent. What is the MOST important principle to apply?",
+    options: ["A) Compress all context using zlib before passing it","B) Only include what each specific subagent needs — context is not automatically inherited","C) Store context in a shared MCP server that each subagent can query","D) Split the context equally across subagents and have them share findings"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Subagents do not inherit coordinator context automatically. The coordinator must explicitly construct each subagent's prompt with only the information that subagent needs. This also reduces token usage and avoids overloading subagent context with irrelevant data."
+  },
+  {
+    id: 14, domain: 1, scenario: "s5",
+    text: "A developer productivity agent currently has 22 tools available. A developer reports that tool selection feels unreliable. What is the root cause and fix?",
+    options: ["A) The system prompt is too long; shorten it","B) Too many tools degrade selection reliability; distribute tools across specialized agents targeting 4-5 tools each","C) The model needs fine-tuning on this tool set","D) Increase context window size to accommodate more tool descriptions"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> The recommended maximum is 4-5 tools per agent. With 22 tools, the model's ability to reliably select the right tool degrades significantly. The solution is to architect specialized sub-agents, each with a focused tool set relevant to their domain."
+  },
+  {
+    id: 15, domain: 1, scenario: "s6",
+    text: "Which approach correctly detects when a multi-step agentic code review task has completed all steps?",
+    options: ["A) Check if the assistant message contains the phrase 'review complete'","B) Count tool invocations and stop after reaching the expected number","C) Check <code>stop_reason == \"end_turn\"</code> after processing the final tool result","D) Set a 5-minute timeout and assume completion"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> The authoritative completion signal is <code>stop_reason: \"end_turn\"</code>. This indicates the model has naturally terminated. Natural language detection is fragile; step-counting assumes you know exactly how many steps will be needed, which may not hold."
+  },
+  {
+    id: 16, domain: 1, scenario: "s1",
+    text: "A <code>PreToolUse</code> hook is MOST useful for which scenario?",
+    options: ["A) Logging which tools were called after the session ends","B) Normalizing the format of data returned by external APIs","C) Blocking a tool call that would violate a compliance rule before it executes","D) Retrying a tool call that returned an error"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> PreToolUse hooks fire before tool execution, making them ideal for enforcement — blocking, modifying, or logging calls before they happen. PostToolUse hooks handle what happens after execution (e.g., format normalization, error handling)."
+  },
+
+  // ── DOMAIN 2: Tool Design & MCP (11 questions) ────────────────────────────
+  {
+    id: 17, domain: 2, scenario: "s5",
+    text: "Two tools exist: <code>search_codebase</code> and <code>search_documentation</code>. The model frequently routes documentation queries to the codebase tool. What is the BEST fix?",
+    options: ["A) Rename the tools to make the distinction more obvious","B) Add a system prompt rule: 'for documentation, always use search_documentation'","C) Expand tool descriptions with input formats, example queries, and explicit disambiguation between the two","D) Merge both tools into one to eliminate the selection problem"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Tool descriptions are the primary signal the model uses for tool selection — not tool names or system prompt rules. Descriptions should include what inputs the tool expects, example queries that should trigger it, and explicit boundaries distinguishing it from similar tools."
+  },
+  {
+    id: 18, domain: 2, scenario: "s5",
+    text: "A deployment tool fails because the target environment is in maintenance mode. What type of structured error should be returned?",
+    options: ["A) <code>type: \"transient\"</code> — retry after a delay","B) <code>type: \"validation\"</code> — the input was malformed","C) <code>type: \"business\"</code> — the operation is blocked by a business/operational rule","D) <code>type: \"permission\"</code> — the agent lacks access"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Maintenance mode is a business/operational constraint, not a transient infrastructure failure or validation error. The 'business' error type signals that the request needs different circumstances or escalation, not just a retry or input correction."
+  },
+  {
+    id: 19, domain: 2, scenario: "s4",
+    text: "You need to ensure the structured output tool is always invoked for every extraction request. Which <code>tool_choice</code> value enforces this?",
+    options: ["A) <code>\"auto\"</code> — model decides whether to use the tool","B) <code>\"any\"</code> — model must call at least one tool","C) <code>{\"type\": \"tool\", \"name\": \"extract_structured_data\"}</code> — forces this specific tool","D) <code>\"required\"</code> — forces tool use"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Named tool specification forces exactly the named tool to be called. <code>\"any\"</code> requires a tool call but allows the model to choose which one. <code>\"auto\"</code> makes tool use optional. <code>\"required\"</code> is not a valid tool_choice value."
+  },
+  {
+    id: 20, domain: 2, scenario: "s3",
+    text: "The team wants all developers to share the same MCP server configuration. Where should the configuration be stored?",
+    options: ["A) <code>~/.claude.json</code> on each developer's machine","B) <code>.mcp.json</code> in the project root (version-controlled)","C) <code>~/.claude/CLAUDE.md</code>","D) <code>.claude/settings.json</code>"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> <code>.mcp.json</code> in the project directory is version-controlled and shared across the team. <code>~/.claude.json</code> is user-level and applies only to one developer's machine. Project-level config is the correct home for team-shared MCP settings."
+  },
+  {
+    id: 21, domain: 2, scenario: "s5",
+    text: "A database tool returns a generic error message: 'Query failed.' What is wrong with this and what should it include instead?",
+    options: ["A) Nothing is wrong — short error messages reduce token usage","B) It lacks the error type, retryability flag, and recovery context needed for the agent to recover","C) It should include the full SQL stack trace","D) It should include the query that was attempted"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Structured error responses should include: failure type (transient/validation/business/permission), a retryability flag, and recovery suggestions. Generic messages prevent the coordinator from making informed decisions about retrying, escalating, or adjusting the approach."
+  },
+  {
+    id: 22, domain: 2, scenario: "s5",
+    text: "Which built-in Claude Code tool should be used to find all TypeScript files in a <code>src/</code> directory matching the pattern <code>**/*.controller.ts</code>?",
+    options: ["A) Grep — search file contents for patterns","B) Glob — find files by path patterns","C) Read — read directory contents","D) Edit — locate and modify files"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Glob is the built-in tool for finding files by path patterns (like shell globs). Grep searches file <em>contents</em> for text patterns. Read reads specific file contents. Use Glob when you need to find files by name or path structure."
+  },
+  {
+    id: 23, domain: 2, scenario: "s4",
+    text: "A validation tool returns <code>type: \"validation\"</code> on a failed extraction. What should the calling agent do?",
+    options: ["A) Escalate to a human immediately — validation errors are unrecoverable","B) Retry the exact same request after a delay","C) Correct the input based on the validation error details and retry","D) Fall back to a simpler extraction approach"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Validation errors indicate malformed or incorrect input — the request itself is fixable. The agent should parse the specific validation error, correct the input (e.g., fix schema violations), and retry. Transient errors warrant simple retries; validation errors require input correction."
+  },
+  {
+    id: 24, domain: 2, scenario: "s5",
+    text: "The developer productivity platform has one agent handling junior devs and another for senior devs. Both use different tool sets. What architectural principle does this exemplify?",
+    options: ["A) Context isolation via <code>context: fork</code>","B) Role-based tool distribution — agents receive only tools relevant to their function","C) Hub-and-spoke orchestration","D) MCP server segmentation"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Distributing tools across agents based on role/function is a key principle. It improves tool selection reliability, enforces least privilege, and reduces cognitive load on the model. Exposing all tools to all agents is an anti-pattern."
+  },
+  {
+    id: 25, domain: 2, scenario: "s5",
+    text: "A developer's personal MCP configuration (e.g., a private API key for their own tooling) should be stored in:",
+    options: ["A) <code>.mcp.json</code> in the project root","B) <code>~/.claude.json</code> (user-level, not version-controlled)","C) <code>.claude/CLAUDE.md</code>","D) An environment variable file committed to the repo"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> User-level MCP configuration lives in <code>~/.claude.json</code>. This applies only to that developer's machine and is not version-controlled. Project-level config (<code>.mcp.json</code>) is for shared team tools, not personal or credential-bearing configurations."
+  },
+  {
+    id: 26, domain: 2, scenario: "s4",
+    text: "What is the key advantage of enforcing structured output via <code>tool_use</code> with a JSON Schema over prompt-based formatting instructions?",
+    options: ["A) It is faster — tool calls are processed before text generation","B) It eliminates syntax errors in the output structure programmatically, rather than probabilistically","C) It allows the model to explain its reasoning alongside the output","D) It reduces the number of API calls required"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Using <code>tool_use</code> with a JSON Schema guarantees structural validity — the API enforces the schema, eliminating malformed JSON. Prompt instructions are probabilistic; the model might deviate. Note: schema enforcement handles <em>structure</em>; semantic correctness still requires separate validation."
+  },
+  {
+    id: 27, domain: 2, scenario: "s1",
+    text: "Which <code>tool_choice</code> value allows the model to optionally call any available tool?",
+    options: ["A) <code>\"required\"</code>","B) <code>\"any\"</code>","C) <code>\"auto\"</code>","D) <code>null</code>"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> <code>\"auto\"</code> means tool use is optional — the model decides whether and which tool to call. <code>\"any\"</code> requires the model to call at least one tool. Named tool spec forces a specific tool."
+  },
+
+  // ── DOMAIN 3: Claude Code & Workflows (12 questions) ─────────────────────
+  {
+    id: 28, domain: 3, scenario: "s3",
+    text: "The engineering team wants all 20 developers to follow the same code review conventions in Claude Code. Where should these conventions be defined?",
+    options: ["A) Each developer's <code>~/.claude/CLAUDE.md</code>","B) A shared <code>README.md</code> that developers read manually","C) <code>.claude/CLAUDE.md</code> in the project root (version-controlled)","D) A custom MCP server that provides the conventions"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Project-level CLAUDE.md (<code>.claude/CLAUDE.md</code>) is version-controlled and automatically applied to all team members. User-level CLAUDE.md is personal and not shared. Project-level is the correct location for team-wide standards."
+  },
+  {
+    id: 29, domain: 3, scenario: "s3",
+    text: "A developer adds instructions to their <code>~/.claude/CLAUDE.md</code> that they expect all team members to follow. What is wrong with this approach?",
+    options: ["A) User-level CLAUDE.md cannot contain instructions","B) User-level CLAUDE.md is personal and not shared with other team members","C) User-level CLAUDE.md is overridden by project-level CLAUDE.md","D) Nothing is wrong — CLAUDE.md is synced across team accounts"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> The user-level CLAUDE.md (<code>~/.claude/CLAUDE.md</code>) is personal to that developer's machine and is not version-controlled or shared. Team-shared instructions must go in the project-level CLAUDE.md."
+  },
+  {
+    id: 30, domain: 3, scenario: "s3",
+    text: "The legacy module at <code>src/legacy/</code> uses different naming conventions than the rest of the codebase. How should Claude Code be configured to handle this?",
+    options: ["A) Add an exception note in the root CLAUDE.md","B) Create a subdirectory CLAUDE.md inside <code>src/legacy/</code> with legacy-specific rules","C) Use a PreToolUse hook to detect when files in legacy/ are edited","D) Create a separate Claude Code project for the legacy module"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Directory-level CLAUDE.md files provide scoped rules for specific subdirectories. Claude Code applies the most specific CLAUDE.md rules to files in that directory, allowing different conventions per module without affecting the rest of the project."
+  },
+  {
+    id: 31, domain: 3, scenario: "s3",
+    text: "CI/CD pipelines need to invoke Claude Code and parse structured output. Which flags should be used?",
+    options: ["A) <code>--json --batch</code>","B) <code>-p --output-format json</code>","C) <code>--ci --structured</code>","D) <code>--non-interactive --format=json</code>"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> The <code>-p</code> (or <code>--print</code>) flag enables non-interactive mode, which is required for CI/CD pipelines. Combined with <code>--output-format json</code>, it produces machine-parseable output suitable for pipeline processing and PR comment generation."
+  },
+  {
+    id: 32, domain: 3, scenario: "s6",
+    text: "A developer is about to refactor a module touching 40 files. Should they use Plan mode or direct execution?",
+    options: ["A) Direct execution — it's faster","B) Plan mode — review the plan before applying large-scale changes","C) Either is fine; choice depends on personal preference","D) Direct execution with <code>fork_session</code> as a safety net"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Plan mode is recommended for large-scale changes affecting many files. It lets you review the proposed changes before Claude applies them, catching unintended modifications early. Direct execution is appropriate for small, targeted changes like single-file bug fixes."
+  },
+  {
+    id: 33, domain: 3, scenario: "s6",
+    text: "A developer wants a custom slash command available across ALL their personal projects but NOT shared with the team. Where should the command file be placed?",
+    options: ["A) <code>.claude/commands/</code> (project-level)","B) <code>~/.claude/commands/</code> (user-level)","C) <code>.claude/skills/</code>","D) <code>~/.claude/CLAUDE.md</code>"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> User-level commands live in <code>~/.claude/commands/</code> and are available to that developer across all projects but not shared with the team. Project-level commands live in <code>.claude/commands/</code> and are version-controlled and shared."
+  },
+  {
+    id: 34, domain: 3, scenario: "s6",
+    text: "Which skill frontmatter option prevents a skill's execution from polluting the main session's conversation history?",
+    options: ["A) <code>isolated: true</code>","B) <code>context: fork</code>","C) <code>context: isolate</code>","D) <code>sandbox: true</code>"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> <code>context: fork</code> in skill frontmatter creates an isolated sub-agent that operates in a forked context, keeping exploratory work, tool calls, and intermediate outputs out of the main session."
+  },
+  {
+    id: 35, domain: 3, scenario: "s6",
+    text: "After Claude generates a large code change, you want an independent quality review. What is the correct approach?",
+    options: ["A) Ask Claude in the same session to review what it just wrote","B) Use a separate, fresh session for the review to avoid confirmation bias","C) Use Plan mode to preview the review before executing","D) Run the linter and pass results back to the same session"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Using the same session that generated code to review it is an anti-pattern. The generator's session has context about decisions made and is prone to confirmation bias. An independent review session — like running a separate <code>claude -p</code> invocation — catches more issues."
+  },
+  {
+    id: 36, domain: 3, scenario: "s3",
+    text: "Path-specific rules (e.g., different behavior for <code>*.test.ts</code> files vs <code>*.ts</code> files) should be configured using:",
+    options: ["A) Multiple CLAUDE.md files in each directory","B) Conditional logic in the root CLAUDE.md","C) Glob patterns in <code>.claude/rules/</code> YAML files","D) A custom PreToolUse hook"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Claude Code supports path-specific rules via YAML files in <code>.claude/rules/</code> that use glob patterns to match file paths. This is the idiomatic way to apply different behavior based on file type or location without duplicating CLAUDE.md files."
+  },
+  {
+    id: 37, domain: 3, scenario: "s3",
+    text: "A new developer joins the team. Which Claude Code configuration elements are automatically applied when they clone the repo?",
+    options: ["A) User-level CLAUDE.md and project-level CLAUDE.md","B) Project-level CLAUDE.md and <code>.mcp.json</code> only","C) Only user-level CLAUDE.md — project files require explicit opt-in","D) Nothing — developers must configure Claude Code manually"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Version-controlled project files (<code>.claude/CLAUDE.md</code>, <code>.mcp.json</code>, <code>.claude/commands/</code>, etc.) are automatically available when the repo is cloned. User-level configuration (<code>~/.claude/CLAUDE.md</code>) is personal and must be set up individually."
+  },
+  {
+    id: 38, domain: 3, scenario: "s6",
+    text: "What is the purpose of <code>argument-hint</code> in skill frontmatter?",
+    options: ["A) Defines the data type validation for skill arguments","B) Provides the hint shown to users about what argument to pass when invoking the skill","C) Sets a default value when no argument is provided","D) Marks whether an argument is required or optional"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> <code>argument-hint</code> in skill frontmatter is the instructional text displayed to users when they invoke the skill, guiding them on what argument to provide (e.g., 'Enter the PR number to review')."
+  },
+  {
+    id: 39, domain: 3, scenario: "s3",
+    text: "The team creates a <code>/review-pr</code> slash command that all developers should use. Where should this command file be stored?",
+    options: ["A) <code>~/.claude/commands/review-pr.md</code>","B) <code>.claude/commands/review-pr.md</code>","C) <code>.claude/skills/review-pr.md</code>","D) <code>~/.claude/skills/review-pr.md</code>"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Project-level slash commands are stored in <code>.claude/commands/</code> (version-controlled, shared with team). Personal commands go in <code>~/.claude/commands/</code>. The skills directory is a different concept."
+  },
+
+  // ── DOMAIN 4: Prompt Engineering & Structured Output (12 questions) ───────
+  {
+    id: 40, domain: 4, scenario: "s4",
+    text: "You need to guarantee every extraction response conforms to a specific JSON schema. What is the MOST reliable approach?",
+    options: ["A) Include the JSON schema in the system prompt as formatting instructions","B) Show 3 few-shot examples of correctly formatted output","C) Use <code>tool_use</code> with the JSON Schema defined in the tool's input_schema","D) Post-process the output with a regex to extract the JSON"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Enforcing structure via <code>tool_use</code> with a JSON Schema is the most reliable approach — the API validates the schema, eliminating structural errors. System prompt instructions and few-shot examples are probabilistic; the model can still deviate, especially on edge cases."
+  },
+  {
+    id: 41, domain: 4, scenario: "s4",
+    text: "An extraction fails schema validation. What should the retry prompt include?",
+    options: ["A) 'Please try again more carefully'","B) The original document, the failed extraction output, and specific validation errors with field references","C) Only the specific field that failed validation","D) A new set of few-shot examples"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> A validation-retry loop is most effective when the model can see exactly what went wrong. Include: the original source document, the extraction that failed, and specific error messages (e.g., 'field revenue_amount must be a number, got string'). Vague retry prompts lead to similar errors."
+  },
+  {
+    id: 42, domain: 4, scenario: "s4",
+    text: "Your pipeline processes 10,000 documents overnight. They need to be extracted and do NOT need results immediately. What API approach saves the most cost?",
+    options: ["A) Parallel synchronous API calls — maximizes throughput","B) Message Batches API — approximately 50% cost savings for non-urgent work","C) Streaming API — processes incrementally and reduces memory usage","D) A single large API call with all documents in one prompt"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> The Message Batches API offers ~50% cost savings with up to a 24-hour processing window. It's designed exactly for this use case: large volumes of non-time-sensitive work. For blocking, user-facing workflows, use the synchronous API."
+  },
+  {
+    id: 43, domain: 4, scenario: "s1",
+    text: "A real-time customer support agent's response time is critical. Should it use the Message Batches API?",
+    options: ["A) Yes — the 50% cost savings justify the approach","B) No — Message Batches API has no SLA and may take up to 24 hours; use the synchronous API for blocking workflows","C) Yes — batching multiple customer requests together reduces costs","D) It depends on whether the customer marked their issue as 'urgent'"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Message Batches API has no guaranteed SLA and can take up to 24 hours. It is incompatible with real-time, user-facing workflows where latency matters. Reserve it for overnight batch jobs, analytics, and non-blocking pipelines."
+  },
+  {
+    id: 44, domain: 4, scenario: "s4",
+    text: "You want to teach Claude a specific reasoning pattern for classifying financial documents. What is the most effective prompting technique?",
+    options: ["A) Zero-shot with a detailed chain-of-thought instruction","B) 2-4 targeted few-shot examples showing the desired reasoning and output format","C) A very long system prompt describing every possible document type","D) Negative examples showing what NOT to do"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> 2-4 targeted few-shot examples are highly effective for demonstrating a specific reasoning pattern and output format. They show the model exactly what to do rather than just describing it. Zero-shot with instructions is less reliable; pure negative examples don't show the target behavior."
+  },
+  {
+    id: 45, domain: 4, scenario: "s6",
+    text: "A code review over a 10,000-line codebase is missing subtle cross-file integration bugs. What architecture addresses this?",
+    options: ["A) Use a larger context window model","B) Ask Claude to read each file more carefully","C) Implement multi-pass review: per-file analysis passes followed by an integration check pass","D) Add more examples of integration bugs to the prompt"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Multi-pass review architecture splits the problem: focused per-file passes for local issues, then a separate integration pass that synthesizes cross-file findings. This avoids attention dilution. Larger context windows don't solve attention quality — the 'lost in the middle' effect still applies."
+  },
+  {
+    id: 46, domain: 4, scenario: "s4",
+    text: "A prompt instructs Claude to 'be conservative when flagging ambiguous fields.' What is the problem with this instruction?",
+    options: ["A) It is too restrictive — Claude should flag everything","B) 'Be conservative' is vague and not actionable; it should be replaced with explicit, concrete criteria","C) Prompts cannot contain behavioral guidance — use hooks instead","D) Nothing — this is an appropriate system-level behavioral constraint"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> 'Be conservative' is a vague instruction that different model runs may interpret differently. Replace with explicit criteria: 'Flag a field as ambiguous only if: (1) it matches more than one schema field, AND (2) the confidence delta is less than 0.3.' Explicit, measurable criteria produce consistent behavior."
+  },
+  {
+    id: 47, domain: 4, scenario: "s4",
+    text: "After sending a large batch of extraction requests, how do you correlate each response with its original request?",
+    options: ["A) By position in the response array","B) By <code>request_id</code> automatically generated by the API","C) By the <code>custom_id</code> field you set on each request","D) By <code>batch_id</code> which maps back to individual requests"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> The Message Batches API uses <code>custom_id</code> — a field you set on each request — to correlate responses with original requests. This allows you to match responses back to the documents that generated them regardless of processing order."
+  },
+  {
+    id: 48, domain: 4, scenario: "s2",
+    text: "A research report has key findings scattered throughout a long document. The coordinator notices the synthesizer agent misses findings in the middle sections. What phenomenon explains this?",
+    options: ["A) Context window overflow — the content is being truncated","B) The 'lost in the middle' effect — models reliably process beginning and end, but miss middle content","C) Tool call latency causing some sections to timeout","D) The batch API reordering content during processing"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> The 'lost in the middle' effect is well-documented: models reliably process content at the beginning and end of long inputs but tend to miss or underweight content in the middle. The fix is to place key summaries at the top of the context and use explicit section headers."
+  },
+  {
+    id: 49, domain: 4, scenario: "s1",
+    text: "The support agent must route complex cases to a human. A developer proposes using the model's self-reported confidence score: escalate if confidence < 0.7. What is the problem?",
+    options: ["A) The Claude API does not return confidence scores","B) LLM confidence scores are poorly calibrated, especially on genuinely hard cases","C) 0.7 is too high a threshold — it should be 0.5","D) Confidence should only be used for classification tasks, not routing"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> LLM self-reported confidence is poorly calibrated — models can be confidently wrong on hard cases and uncertain on easy ones. Use explicit, deterministic escalation triggers (customer requests human, policy gap, agent inability) rather than probabilistic confidence scores."
+  },
+  {
+    id: 50, domain: 4, scenario: "s4",
+    text: "Note: Message Batches API has one important limitation compared to synchronous calls. What is it?",
+    options: ["A) Maximum batch size is limited to 100 requests","B) Batch API does not support multi-turn conversations or tool calling within a single request","C) Batch API only supports Claude Haiku, not Sonnet or Opus","D) Batch results expire after 1 hour if not retrieved"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> The Message Batches API does not support multi-turn conversations or interactive tool calling within a single batch request. Each request must be self-contained. This is a key limitation to consider when designing batch pipelines."
+  },
+  {
+    id: 51, domain: 4, scenario: "s6",
+    text: "Why does an independent review agent (separate session) catch more bugs than asking the generating session to self-review?",
+    options: ["A) Independent sessions use a different, more critical model variant","B) The generating session has contextual confirmation bias — it 'expects' the code to be correct","C) Independent sessions have larger effective context windows","D) Self-review is blocked by Claude's safety guidelines"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> The session that generated the code has context about the intended behavior and is prone to confirmation bias — it validates what it expects rather than what's actually there. An independent session sees only the code and reviews it without preconceptions, catching more subtle issues."
+  },
+
+  // ── DOMAIN 5: Context Management & Reliability (9 questions) ─────────────
+  {
+    id: 52, domain: 5, scenario: "s1",
+    text: "A support conversation is now 50 turns long. The agent starts forgetting early case details. What is the BEST approach to preserve critical information?",
+    options: ["A) Switch to a model with a larger context window","B) Extract critical case facts (account ID, issue summary, prior actions) into an immutable block at the top of the context","C) Summarize the entire conversation history into one paragraph","D) Start a new session with a fresh context every 20 turns"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Extracting transactional facts into a persistent 'case facts' block at the top of context is the recommended pattern. This ensures critical data is always in the high-attention beginning of the context, regardless of conversation length. Starting fresh sessions loses continuity; summarizing risks losing details."
+  },
+  {
+    id: 53, domain: 5, scenario: "s2",
+    text: "A research subagent successfully searches its sources but finds no relevant results. What should it return?",
+    options: ["A) An empty array <code>[]</code>","B) <code>null</code>","C) A structured response indicating: no results found, sources searched, search parameters used, and a suggestion for broader search","D) It should retry with different search terms automatically before returning"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Even a 'no results' response should be structured and informative. The coordinator needs to know: what was searched, where, and with what parameters — to distinguish a genuine empty result from a configuration problem and decide whether to expand the search or escalate."
+  },
+  {
+    id: 54, domain: 5, scenario: "s1",
+    text: "A long tool call returns 8,000 tokens of database records, most of which are not relevant to the current question. How should this be handled?",
+    options: ["A) Include the full output — more context is always better","B) Extract only the relevant fields and facts before adding the output to the conversation context","C) Store the full output in an external database and provide a reference URL","D) Truncate to the first 1,000 tokens automatically"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Verbose tool outputs should be trimmed to essential facts before being added to the context. Including unnecessary data wastes context tokens, contributes to the 'lost in the middle' effect, and can dilute the model's attention on what matters."
+  },
+  {
+    id: 55, domain: 5, scenario: "s6",
+    text: "During a long refactoring session, context usage is approaching limits. Which Claude Code command helps manage this?",
+    options: ["A) <code>/clear</code> — clears the entire conversation","B) <code>/compact</code> — summarizes and compresses prior context while preserving key information","C) <code>/summarize</code> — creates a summary file","D) <code>fork_session</code> — creates a branch with reduced context"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> The <code>/compact</code> command in Claude Code reduces context usage by summarizing earlier parts of the conversation while preserving essential information needed to continue. <code>/clear</code> starts fresh but loses all context."
+  },
+  {
+    id: 56, domain: 5, scenario: "s2",
+    text: "The research system aggregates findings from 12 subagents. Overall accuracy is reported at 87%. However, accuracy on legal documents is only 52%. What metric approach reveals this problem?",
+    options: ["A) Aggregate metrics — 87% is statistically representative","B) Stratified sampling by document type — aggregate metrics mask poor performance on specific categories","C) Confidence-weighted scoring — low-confidence responses indicate problem areas","D) Per-agent accuracy metrics — identifies which subagent is underperforming"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Aggregate metrics mask poor performance on specific document types. Stratified sampling evaluates accuracy per category (legal, financial, technical, etc.), revealing that the system has a critical gap on legal documents that the overall 87% figure hides."
+  },
+  {
+    id: 57, domain: 5, scenario: "s2",
+    text: "A research synthesis claims that 'Company X faces significant regulatory risk.' This claim came from a 2023 industry report. What must be preserved in the output?",
+    options: ["A) Nothing extra — the synthesized claim is sufficient","B) Source attribution and timestamp so consumers know the claim's provenance and recency","C) The confidence score the model assigned to this claim","D) The subagent ID that generated this finding"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Information provenance — preserving claim-source mappings including source name, type, and timestamp — is critical in research systems. It allows consumers to evaluate credibility, check recency, and distinguish well-established findings from contested or dated ones."
+  },
+  {
+    id: 58, domain: 5, scenario: "s1",
+    text: "A support agent detects negative sentiment in a customer message and automatically escalates to a human. What is wrong with this approach?",
+    options: ["A) Nothing — sentiment is a reliable escalation trigger","B) Sentiment-based escalation is an anti-pattern; use explicit triggers (customer request, policy gap, inability to resolve)","C) The escalation should be to another agent, not a human","D) Sentiment analysis should use a confidence threshold before escalating"],
+    answer: 1,
+    explanation: "<strong>B is correct.</strong> Sentiment-based escalation is an anti-pattern. Frustrated customers may still have resolvable issues, and calm customers may have genuinely complex problems. Use explicit, defined escalation triggers: customer requests a human, there's a policy gap, or the agent genuinely cannot resolve the issue."
+  },
+  {
+    id: 59, domain: 5, scenario: "s2",
+    text: "A subagent fails because a required external API is unavailable. What should it return to the coordinator?",
+    options: ["A) Partial results without flagging the failure","B) An empty result set","C) Structured error context: failure type (transient), API endpoint, attempted operation, and that retry may succeed","D) Automatically retry 3 times then return an empty result"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Subagents must propagate errors with context. The coordinator needs: the failure type (transient in this case), what was attempted, and whether retry makes sense. An API being down is transient — the coordinator may choose to retry later, use a fallback, or exclude this source from the synthesis."
+  },
+  {
+    id: 60, domain: 5, scenario: "s2",
+    text: "A coordinator is building a final report from 8 subagent findings. Key conclusions should be placed where in the context passed to the synthesis step?",
+    options: ["A) At the end of the context, as the conclusion","B) In the middle, after background context and before raw data","C) At the beginning of the context, before raw data","D) In a separate tool call result that the model retrieves on demand"],
+    answer: 2,
+    explanation: "<strong>C is correct.</strong> Due to the 'lost in the middle' effect, the most important content should be placed at the beginning (and end) of the context. Key summaries and conclusions at the top ensure they receive the model's highest attention, not buried in a middle section likely to be underweighted."
+  }
+];
+
+const DOMAIN_NAMES = {
+  1: "D1 · Agentic Architecture & Orchestration",
+  2: "D2 · Tool Design & MCP",
+  3: "D3 · Claude Code & Workflows",
+  4: "D4 · Prompt Engineering & Structured Output",
+  5: "D5 · Context & Reliability"
+};
+const DOMAIN_SHORT = { 1:"Agentic Architecture", 2:"Tool Design & MCP", 3:"Claude Code", 4:"Prompt Engineering", 5:"Context & Reliability" };
+const DOMAIN_CLASS = { 1:"d1", 2:"d2", 3:"d3", 4:"d4", 5:"d5" };
+
+// ─── SHUFFLE HELPERS ─────────────────────────────────────────────────────────
+function fisherYates(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Returns a new question object with shuffled option order.
+// Stores the shuffled options and the new index of the correct answer.
+function shuffleOptions(q) {
+  const indices = fisherYates([0, 1, 2, 3]);
+  const newOptions = indices.map(i => q.options[i].substring(3)); // strip "A) " prefix
+  const newAnswer = indices.indexOf(q.answer);
+  return { ...q, shuffledOptions: newOptions, shuffledAnswer: newAnswer };
+}
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let examPool = [];   // shuffled question objects (with shuffledOptions/shuffledAnswer)
+let state = {
+  current: 0,
+  answers: [],
+  checked: [],
+  timerSecs: 7200,
+  timerInterval: null,
+  mode: 'practice',  // 'timed' | 'practice' | 'drill'
+  submitted: false
+};
+
+// ─── TIMER ────────────────────────────────────────────────────────────────────
+function startTimer() {
+  if (state.mode !== 'timed') return;
+  state.timerInterval = setInterval(() => {
+    state.timerSecs--;
+    updateTimerDisplay();
+    if (state.timerSecs <= 0) { clearInterval(state.timerInterval); submitExam(); }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const t = document.getElementById('timer');
+  const h = Math.floor(state.timerSecs / 3600);
+  const m = Math.floor((state.timerSecs % 3600) / 60);
+  const s = state.timerSecs % 60;
+  t.textContent = `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  t.classList.toggle('warn', state.timerSecs <= 300);
+}
+
+// ─── EXAM START ───────────────────────────────────────────────────────────────
+function startExam(mode, drillDomain) {
+  // Build and shuffle the question pool
+  let pool = drillDomain !== null
+    ? QUESTIONS.filter(q => q.domain === drillDomain)
+    : [...QUESTIONS];
+  pool = fisherYates(pool).map(shuffleOptions);
+  examPool = pool;
+
+  const n = pool.length;
+  state = {
+    current: 0,
+    answers: new Array(n).fill(null),
+    checked: new Array(n).fill(false),
+    timerSecs: mode === 'timed' ? 7200 : 0,
+    timerInterval: null,
+    mode,
+    submitted: false
+  };
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('exam-screen').style.display = 'block';
+  document.getElementById('progress-bar-wrap').style.display = 'flex';
+
+  const timerEl = document.getElementById('timer');
+  if (mode === 'timed') {
+    timerEl.textContent = '2:00:00';
+    timerEl.style.display = 'block';
+    startTimer();
+  } else if (mode === 'drill') {
+    timerEl.textContent = `Drill · D${drillDomain}`;
+  } else {
+    timerEl.textContent = 'Practice';
+  }
+
+  buildGrid();
+  renderQuestion();
+}
+
+// ─── GRID ─────────────────────────────────────────────────────────────────────
+function buildGrid() {
+  const grid = document.getElementById('q-grid');
+  grid.innerHTML = '';
+  examPool.forEach((q, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'q-dot';
+    dot.id = `dot-${i}`;
+    dot.textContent = i + 1;
+    dot.onclick = () => jumpTo(i);
+    grid.appendChild(dot);
+  });
+  updateGrid();
+}
+function updateGrid() {
+  examPool.forEach((q, i) => {
+    const dot = document.getElementById(`dot-${i}`);
+    if (!dot) return;
+    dot.className = 'q-dot';
+    if (state.submitted) {
+      dot.classList.add(state.answers[i] === q.shuffledAnswer ? 'graded-c' : 'graded-w');
+    } else if (i === state.current) {
+      dot.classList.add('active');
+    } else if (state.answers[i] !== null) {
+      dot.classList.add('answered');
+    }
+  });
+}
+
+// ─── RENDER QUESTION ─────────────────────────────────────────────────────────
+function renderQuestion() {
+  const idx = state.current;
+  const q = examPool[idx];
+  const checked = state.checked[idx] || state.submitted;
+  const optLetters = ['A','B','C','D'];
+
+  // Scenario
+  const scenario = SCENARIOS[q.scenario];
+  document.getElementById('scenario-container').innerHTML = `
+    <div class="scenario-banner">
+      <div class="scenario-label">${scenario.title}</div>
+      <p>${scenario.text}</p>
+    </div>`;
+
+  // Options — use shuffled order
+  let optionsHTML = q.shuffledOptions.map((optText, i) => {
+    let cls = 'option';
+    if (checked) {
+      if (i === q.shuffledAnswer) cls += ' correct';
+      else if (i === state.answers[idx] && i !== q.shuffledAnswer) cls += ' wrong';
+    } else if (state.answers[idx] === i) {
+      cls += ' selected';
+    }
+    const disabled = checked ? 'style="cursor:default;pointer-events:none"' : '';
+    return `<label class="${cls}" onclick="selectAnswer(${i})" ${disabled}>
+      <input type="radio" name="q${idx}" value="${i}" ${state.answers[idx]===i?'checked':''}>
+      <span class="opt-letter">${optLetters[i]}</span>
+      <span class="opt-text">${optText}</span>
+    </label>`;
+  }).join('');
+
+  const total = examPool.length;
+  document.getElementById('question-container').innerHTML = `
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-num">Q${idx+1} of ${total}</span>
+        <span class="domain-tag ${DOMAIN_CLASS[q.domain]}">${DOMAIN_SHORT[q.domain]}</span>
+        <span class="q-text">${q.text}</span>
+      </div>
+      <div class="options">${optionsHTML}</div>
+      <div class="explanation ${checked ? 'show' : ''}">${q.explanation}</div>
+    </div>`;
+
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').disabled = idx === total - 1;
+
+  const answeredCount = state.answers.filter(a => a !== null).length;
+  document.getElementById('progress-fill').style.width = `${(answeredCount / total) * 100}%`;
+  document.getElementById('progress-text').textContent = `${answeredCount} / ${total} answered`;
+
+  updateGrid();
+}
+
+function selectAnswer(optIdx) {
+  if (state.checked[state.current] || state.submitted) return;
+  state.answers[state.current] = optIdx;
+  renderQuestion();
+}
+
+function checkAnswer() {
+  if (state.answers[state.current] === null) {
+    alert('Please select an answer first.');
+    return;
+  }
+  state.checked[state.current] = true;
+  renderQuestion();
+}
+
+function navigate(dir) {
+  const max = examPool.length - 1;
+  state.current = Math.max(0, Math.min(max, state.current + dir));
+  renderQuestion();
+}
+function jumpTo(idx) {
+  state.current = idx;
+  renderQuestion();
+}
+
+// ─── SUBMIT ──────────────────────────────────────────────────────────────────
+function confirmSubmit() {
+  const unanswered = state.answers.filter(a => a === null).length;
+  const msg = unanswered > 0
+    ? `You have ${unanswered} unanswered question(s). Submit anyway?`
+    : 'Submit the exam?';
+  if (confirm(msg)) submitExam();
+}
+
+function submitExam() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.submitted = true;
+  document.getElementById('exam-screen').style.display = 'none';
+  document.getElementById('progress-bar-wrap').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  showResults();
+}
+
+function showResults() {
+  let correct = 0;
+  const domainStats = {};
+  for (let d = 1; d <= 5; d++) domainStats[d] = { correct: 0, total: 0 };
+
+  examPool.forEach((q, i) => {
+    domainStats[q.domain].total++;
+    if (state.answers[i] === q.shuffledAnswer) {
+      correct++;
+      domainStats[q.domain].correct++;
+    }
+  });
+
+  const total = examPool.length;
+  const pct = Math.round((correct / total) * 100);
+  // Scaled score only meaningful on full 60-question exam
+  const scaled = total === 60 ? Math.round(100 + (pct / 100) * 900) : null;
+  const pass = scaled !== null ? scaled >= 720 : pct >= 72;
+  const isDrill = state.mode === 'drill';
+
+  const scoreEl = document.getElementById('result-score');
+  scoreEl.textContent = `${pct}%`;
+  scoreEl.className = `result-score ${pass ? 'pass' : 'fail'}`;
+  document.getElementById('result-label').textContent = pass
+    ? (isDrill ? `✓ Strong on this domain` : '✓ PASS — Above 720 threshold')
+    : (isDrill ? `✗ Keep drilling this domain` : '✗ FAIL — Below 720 threshold');
+  document.getElementById('result-sub').textContent = scaled !== null
+    ? `${correct}/${total} correct · Scaled score: ${scaled}/1000 · Passing: 720`
+    : `${correct}/${total} correct · Domain drill`;
+
+  // Domain breakdown — only show domains with questions
+  const breakdown = document.getElementById('domain-breakdown');
+  const domainWeights = { 1: 27, 2: 18, 3: 20, 4: 20, 5: 15 };
+  breakdown.innerHTML = Object.keys(domainStats)
+    .filter(d => domainStats[d].total > 0)
+    .map(d => {
+      const s = domainStats[d];
+      const p = Math.round((s.correct / s.total) * 100);
+      const barClass = p >= 75 ? 'good' : p >= 55 ? 'mid' : 'bad';
+      return `<div class="domain-card">
+        <div class="dc-name">${DOMAIN_NAMES[d]}</div>
+        <div class="dc-bar-wrap"><div class="dc-bar ${barClass}" style="width:${p}%"></div></div>
+        <span class="dc-pct">${p}%</span>
+        <span class="dc-count"> · ${s.correct}/${s.total} correct${total===60?' · '+domainWeights[d]+'% of exam':''}</span>
+      </div>`;
+    }).join('');
+}
+
+function showReview() {
+  const rs = document.getElementById('review-section');
+  rs.style.display = 'block';
+  rs.innerHTML = '<h2 style="font-size:18px;margin-bottom:20px;color:var(--accent2)">Answer Review</h2>';
+  const optLetters = ['A','B','C','D'];
+  examPool.forEach((q, i) => {
+    const userAns = state.answers[i];
+    const correct = userAns === q.shuffledAnswer;
+    const icon = userAns === null ? '—' : correct ? '✓' : '✗';
+    const color = userAns === null ? 'var(--muted)' : correct ? 'var(--correct)' : 'var(--wrong)';
+    let optHTML = q.shuffledOptions.map((optText, oi) => {
+      let bg = '';
+      if (oi === q.shuffledAnswer) bg = 'background:rgba(34,197,94,.1);border-color:var(--correct);';
+      else if (oi === userAns && oi !== q.shuffledAnswer) bg = 'background:rgba(239,68,68,.1);border-color:var(--wrong);';
+      return `<div style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:6px;border:1px solid var(--border);margin-bottom:6px;font-size:13px;${bg}">
+        <span style="font-weight:700;color:var(--muted);flex-shrink:0">${optLetters[oi]}</span>
+        <span>${optText}</span>
+      </div>`;
+    }).join('');
+    rs.innerHTML += `
+      <div class="question-card" style="margin-bottom:16px">
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+          <span class="q-num">Q${i+1}</span>
+          <span class="domain-tag ${DOMAIN_CLASS[q.domain]}">${DOMAIN_SHORT[q.domain]}</span>
+          <span style="font-size:18px;font-weight:800;color:${color};flex-shrink:0">${icon}</span>
+          <span style="font-size:14px;font-weight:500;flex:1">${q.text}</span>
+        </div>
+        <div>${optHTML}</div>
+        <div class="explanation show">${q.explanation}</div>
+      </div>`;
+  });
+  rs.scrollIntoView({ behavior: 'smooth' });
+}
+
+function restartExam() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  examPool = [];
+  state = { current:0, answers:[], checked:[], timerSecs:0, timerInterval:null, mode:'practice', submitted:false };
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('review-section').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+  document.getElementById('timer').textContent = '2:00:00';
+  document.getElementById('timer').classList.remove('warn');
+  document.getElementById('review-section').innerHTML = '';
+}
+</script>
+</body>
+</html>
